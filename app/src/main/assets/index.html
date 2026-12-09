@@ -2,36 +2,75 @@
 <html lang="bn">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
-<title>গান সিমুলেটর 3D</title>
-<meta name="claude:search" content="A 3D gun simulator game for phones with eleven realistic-looking firearms including pistol, revolver, SMG, UMP-style and Uzi-style guns, AK and M4-style rifles, sniper, pump shotgun and light machine gun. Tap or hold to fire with layered realistic gunshot sounds and echo, muzzle fire, sparks, smoke, recoil and flying shell casings; ammo reloads automatically. Has a gun picker and settings for volume, vibration and a dimmed flashlight blink, and can use your own gun PNG images and sound files.">
-<link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@500;700&family=Oswald:wght@600&display=swap" rel="stylesheet">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<title>Gun Simulator 3D</title>
+<meta name="claude:search" content="A 3D gun simulator game for phones with a neon Select Mode dashboard of weapon categories (pistols, SMGs, assault rifles like M416, SCAR-L, Groza, AUG, sniper and shotgun, machine gun, your own guns). Tap or hold to fire with layered gunshot sounds, echo, muzzle fire, smoke, recoil and shell casings that clink on the floor; ammo reloads automatically. Bangla and English language option, settings for volume, vibration and a dimmed flashlight blink, and you can add your own guns with pictures and sounds.">
+<link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@500;700&family=Oswald:wght@600&family=Russo+One&display=swap" rel="stylesheet">
 <style>
-/* VOICE: shooting-range at night, tactile and punchy
-   IDEA: a gun laid on a lit range bench, chosen from a rack below
-   PICTURE: the real-time 3D gun (or your own PNG), big, center stage
-   COLOUR and TYPE: charcoal range, warm spotlight, safety-orange accent; Oswald numbers + Hind Siliguri
-   LAYOUT: status strip, 3D stage, gun rack strip, three thumb buttons, slide-up sheets */
-:root{color-scheme:dark;--bg:#111317;--panel:#1d2128;--ink:#f2f4f7;--mut:#9aa3b2;--or:#ff7a1a;--ye:#ffcf3f}
+/* VOICE: arcade armory, loud neon, punchy
+   IDEA: a glowing weapon locker: pick a bay, pick a gun, fire on the range
+   PICTURE: big 3D guns bursting out of neon-framed bays; then the gun on a lit range
+   COLOUR and TYPE: midnight navy, one neon per weapon class, safety-orange accent; Russo One + Hind Siliguri + Oswald numbers
+   LAYOUT: dashboard of bays (scrolls sideways in landscape), class screen grid, range screen with side rack */
+:root{color-scheme:dark;--bg:#111317;--panel:#1d2128;--ink:#f2f4f7;--mut:#9aa3b2;--or:#ff7a1a;--ye:#ffcf3f;--cp:polygon(20px 0,100% 0,100% calc(100% - 20px),calc(100% - 20px) 100%,0 100%,0 20px)}
 *{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
 html,body{height:100%}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.4 "Hind Siliguri",system-ui,sans-serif;overflow:hidden;user-select:none;-webkit-user-select:none;touch-action:manipulation}
+body:not([data-s=game]) .app,body:not([data-s=home]) #home,body:not([data-s=cat]) #cat{display:none!important}
+body:not([data-s=game]) .mine{display:none}
+.en{font-family:"Russo One","Hind Siliguri",sans-serif}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
-/* landscape (16:9): gun stage on the left, gun rack + buttons in a column on the right */
-@media (orientation:landscape){
- body .app{max-width:none;grid-template-columns:minmax(0,1fr) 156px;grid-template-rows:auto minmax(0,1fr)}
- body .app>div:first-child{grid-column:1;grid-row:1}.stage{grid-column:1;grid-row:2}
- body .ctrl{grid-column:2;grid-row:1/3;display:flex;flex-direction:column;gap:8px;padding:calc(8px + env(safe-area-inset-top)) calc(8px + env(safe-area-inset-right)) calc(8px + env(safe-area-inset-bottom)) 0;min-height:0}
- body .rack{flex-direction:column;overflow-x:hidden;overflow-y:auto;scroll-snap-type:y mandatory;padding:2px;flex:1;min-height:0}
- body .rack .gbtn{flex:0 0 auto;width:100%}.rack .gbtn img{width:100%;height:44px}
- body .row{grid-template-columns:1fr;padding:0;gap:6px}.row button{min-height:44px}
- body .top{padding-top:calc(8px + env(safe-area-inset-top))}
- body .rot{display:none!important}
-}
-.rot{position:absolute;top:56px;left:50%;transform:translateX(-50%);z-index:3;background:#000a;color:var(--ink);font-size:13px;padding:4px 12px;border-radius:99px;white-space:nowrap;pointer-events:none}
 </style>
 </head>
-<body>
+<body data-s="home">
+
+<style>
+.armory{height:100%;display:grid;grid-template-rows:auto minmax(0,1fr);padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
+ background:radial-gradient(90% 70% at 50% 35%,#18265099,transparent 70%),repeating-linear-gradient(0deg,#ffffff06 0 1px,transparent 1px 34px),repeating-linear-gradient(90deg,#ffffff06 0 1px,transparent 1px 34px),#070a14}
+.hd{position:relative;display:flex;justify-content:center;align-items:center;padding:12px 70px 6px;min-height:68px}
+.ban{padding:2px;background:linear-gradient(90deg,#2b5cff,#7fb2ff,#2b5cff);clip-path:polygon(7% 0,93% 0,100% 50%,93% 100%,7% 100%,0 50%);filter:drop-shadow(0 0 10px #2b6bff)}
+.ban h1{margin:0;padding:8px clamp(36px,7vw,64px);background:linear-gradient(#16224d,#0a1030);clip-path:polygon(7% 0,93% 0,100% 50%,93% 100%,7% 100%,0 50%);font-size:clamp(20px,3.6vw,30px);line-height:1.1;color:#fff;white-space:nowrap;text-shadow:0 0 12px #4d8dff}
+.rbtn{position:absolute;top:50%;transform:translateY(-40%);width:52px;height:52px;border-radius:50%;border:2px solid #7fb2ff;background:radial-gradient(#22336e,#0b1234);color:#fff;display:grid;place-items:center;box-shadow:0 0 12px #2b6bffaa;cursor:pointer}
+.rbtn svg{width:28px;height:28px}
+.rbtn.r{right:14px}.rbtn.l{left:14px}
+.chip{position:absolute;left:14px;top:50%;transform:translateY(-40%);min-height:44px;padding:0 14px;border-radius:99px;border:2px solid #7fb2ff;background:#0b1234;color:#fff;font:700 15px "Hind Siliguri",sans-serif;box-shadow:0 0 10px #2b6bff88}
+.bays{display:flex;gap:18px;overflow-x:auto;scroll-snap-type:x mandatory;padding:14px 20px 20px;scrollbar-width:none;align-items:stretch}
+.bays::-webkit-scrollbar{display:none}
+.mode{--c:#ffd23f;--d:#5a4300;--g:#ffd23f88;position:relative;flex:0 0 clamp(230px,31vw,320px);min-height:180px;max-height:300px;border:0;background:none;padding:0;scroll-snap-align:center;cursor:pointer;filter:drop-shadow(0 0 9px var(--g));transition:transform .12s}
+.mode:active{transform:scale(.97)}
+.mf{position:absolute;inset:0;background:linear-gradient(160deg,var(--c),var(--d) 60%,var(--c));clip-path:var(--cp)}
+.mi{position:absolute;inset:3px;clip-path:var(--cp);background:radial-gradient(55% 45% at 50% 40%,var(--g),transparent 75%),repeating-linear-gradient(0deg,#ffffff07 0 2px,transparent 2px 7px),linear-gradient(165deg,var(--d),#0a0c14 78%);overflow:hidden}
+.mi img{position:absolute;left:3%;top:4%;width:94%;height:68%;object-fit:contain;filter:brightness(1.7) contrast(1.1) drop-shadow(0 0 2px #fff8) drop-shadow(0 12px 10px #000c);transform:rotate(-8deg)}
+.mt{position:absolute;right:0;bottom:14px;max-width:92%;padding:6px 18px 6px 34px;background:linear-gradient(90deg,transparent,var(--c) 40%);clip-path:polygon(18px 0,100% 0,100% 100%,0 100%);color:#fff;font:italic 700 clamp(18px,2.6vw,25px)/1.15 "Russo One","Hind Siliguri",sans-serif;text-align:right;text-shadow:0 2px 0 #0007;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mn{position:absolute;left:14px;bottom:18px;color:#fffd;font:700 13px "Hind Siliguri",sans-serif;text-shadow:0 1px 2px #000}
+.mode.add .mi{display:grid;place-items:center}
+.mode.add .plus{font:400 64px/1 "Russo One",sans-serif;color:var(--c);text-shadow:0 0 18px var(--c);margin-top:-30px}
+.mode::after{content:"";position:absolute;inset:3px;clip-path:var(--cp);background:linear-gradient(105deg,transparent 40%,#ffffff22 50%,transparent 60%);background-size:250% 100%;animation:sweep 3.5s ease-in-out infinite;pointer-events:none}
+@keyframes sweep{0%,60%{background-position:120% 0}100%{background-position:-60% 0}}
+.cgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:16px;overflow-y:auto;padding:12px 20px 24px;align-content:start}
+.cgrid .mode{min-height:150px;height:150px}
+.cgrid .mode .mt{font-size:19px;bottom:10px}
+.cgrid .mode .mn{bottom:auto;top:12px;left:auto;right:14px;font-weight:500}
+@media (orientation:portrait){.bays{flex-direction:column;overflow-x:hidden;overflow-y:auto;scroll-snap-type:y proximity}.bays .mode{flex:0 0 170px;min-height:170px}}
+</style>
+<section id="home" class="armory">
+  <header class="hd">
+    <button class="chip" id="langChip">English</button>
+    <div class="ban"><h1 class="en" data-t="selectMode">মোড বাছাই করো</h1></div>
+    <button class="rbtn r gear" aria-label="Settings"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M19.4 13a7.6 7.6 0 0 0 0-2l2.1-1.6-2-3.4-2.5 1a7.4 7.4 0 0 0-1.7-1L15 3h-4l-.4 2.9c-.6.3-1.2.6-1.7 1l-2.5-1-2 3.4L6.6 11a7.6 7.6 0 0 0 0 2l-2.1 1.6 2 3.4 2.5-1c.5.4 1.1.7 1.7 1L11 21h4l.4-2.9c.6-.3 1.2-.6 1.7-1l2.5 1 2-3.4zM13 15.5a3.5 3.5 0 1 1 0-7 3.5 3.5 0 0 1 0 7z"/></svg></button>
+  </header>
+  <div class="bays" id="bays"><div style="margin:auto;color:var(--mut)" data-t="loading">লোড হচ্ছে...</div></div>
+</section>
+
+<section id="cat" class="armory">
+  <header class="hd">
+    <button class="rbtn l" id="catBack" aria-label="Back"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></button>
+    <div class="ban" id="catBan"><h1 id="catTitle"></h1></div>
+    <button class="rbtn r gear" aria-label="Settings"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M19.4 13a7.6 7.6 0 0 0 0-2l2.1-1.6-2-3.4-2.5 1a7.4 7.4 0 0 0-1.7-1L15 3h-4l-.4 2.9c-.6.3-1.2.6-1.7 1l-2.5-1-2 3.4L6.6 11a7.6 7.6 0 0 0 0 2l-2.1 1.6 2 3.4 2.5-1c.5.4 1.1.7 1.7 1L11 21h4l.4-2.9c.6-.3 1.2-.6 1.7-1l2.5 1 2-3.4zM13 15.5a3.5 3.5 0 1 1 0-7 3.5 3.5 0 0 1 0 7z"/></svg></button>
+  </header>
+  <div class="cgrid" id="grid"></div>
+</section>
+
 <style>
 .app{height:100%;display:grid;grid-template-rows:auto 1fr auto;max-width:900px;margin:0 auto}
 .top{display:flex;justify-content:space-between;align-items:flex-end;padding:calc(12px + env(safe-area-inset-top)) 18px 4px;gap:12px}
@@ -43,17 +82,6 @@ body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.4 "Hind Siliguri
 .ammo.low b{color:var(--or)}
 .bar{height:4px;margin:6px 18px 0;background:#ffffff12;border-radius:4px;overflow:hidden}
 .bar i{display:block;height:100%;width:100%;background:var(--ye);transform-origin:left}
-</style>
-<div class="app">
-<div>
-<header class="top">
-  <h1 id="name">পিস্তল<small id="sub">সেমি-অটো</small></h1>
-  <div class="ammo" id="ammoBox"><b id="ammo">40</b><span id="cap"> / 40</span></div>
-</header>
-<div class="bar"><i id="barI"></i></div>
-</div>
-
-<style>
 .stage{position:relative;overflow:hidden;cursor:crosshair;background:radial-gradient(70% 55% at 50% 42%,#555b67 0%,#23262d 60%,#0d0f12 100%)}
 .stage::after{content:"";position:absolute;left:12%;right:12%;bottom:16%;height:14%;background:radial-gradient(closest-side,#000a,transparent);pointer-events:none}
 #cv{position:absolute;inset:0;width:100%;height:100%;display:block;z-index:1}
@@ -62,17 +90,7 @@ body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.4 "Hind Siliguri
 .msg.show{display:block}
 .hint{position:absolute;bottom:12px;left:0;right:0;text-align:center;color:var(--mut);font-size:14px;pointer-events:none;z-index:3}
 .load{position:absolute;inset:0;display:grid;place-items:center;color:var(--mut)}
-</style>
-<main class="stage" id="stage" aria-label="গুলি করতে ট্যাপ করো">
-  <div class="load" id="load">লোড হচ্ছে...</div>
-  <canvas id="cv"></canvas>
-  <div class="fx" id="fx"></div>
-  <div class="msg" id="msg">রিলোড হচ্ছে...</div>
-  <div class="rot">ফোন পাশাপাশি ঘোরালে আরও বড় দেখাবে</div>
-  <div class="hint" id="hint">ট্যাপ করো গুলি করতে</div>
-</main>
-
-<style>
+.rot{position:absolute;top:56px;left:50%;transform:translateX(-50%);z-index:3;background:#000a;color:var(--ink);font-size:13px;padding:4px 12px;border-radius:99px;white-space:nowrap;pointer-events:none}
 .ctrl{padding:8px 0 calc(12px + env(safe-area-inset-bottom))}
 .rack{display:flex;gap:8px;overflow-x:auto;scroll-snap-type:x mandatory;padding:4px 12px 8px;scrollbar-width:none}
 .rack::-webkit-scrollbar{display:none}
@@ -83,13 +101,39 @@ body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.4 "Hind Siliguri
 .row button{min-height:48px;border:0;border-radius:14px;font:700 15px "Hind Siliguri",sans-serif;background:var(--panel);color:var(--ink)}
 .row button.pri{background:var(--or);color:#151515}
 button:focus-visible,input:focus-visible{outline:3px solid #fff;outline-offset:2px}
+@media (orientation:landscape){
+ body .app{max-width:none;grid-template-columns:minmax(0,1fr) 156px;grid-template-rows:auto minmax(0,1fr)}
+ body .app>div:first-child{grid-column:1;grid-row:1}body .stage{grid-column:1;grid-row:2}
+ body .ctrl{grid-column:2;grid-row:1/3;display:flex;flex-direction:column;gap:8px;padding:calc(8px + env(safe-area-inset-top)) calc(8px + env(safe-area-inset-right)) calc(8px + env(safe-area-inset-bottom)) 0;min-height:0}
+ body .rack{flex-direction:column;overflow-x:hidden;overflow-y:auto;scroll-snap-type:y mandatory;padding:2px;flex:1;min-height:0}
+ body .rack .gbtn{flex:0 0 auto;width:100%}body .rack .gbtn img{width:100%;height:44px}
+ body .row{grid-template-columns:1fr;padding:0;gap:6px}
+ body .top{padding-top:calc(8px + env(safe-area-inset-top))}
+ body .rot{display:none}
+}
 </style>
+<div class="app">
+<div>
+<header class="top">
+  <h1 id="name">পিস্তল<small id="sub"></small></h1>
+  <div class="ammo" id="ammoBox"><b id="ammo">40</b><span id="cap"> / 40</span></div>
+</header>
+<div class="bar"><i id="barI"></i></div>
+</div>
+<main class="stage" id="stage" aria-label="Fire">
+  <div class="load" id="load" data-t="loading">লোড হচ্ছে...</div>
+  <canvas id="cv"></canvas>
+  <div class="fx" id="fx"></div>
+  <div class="msg" id="msg"></div>
+  <div class="rot" data-t="rotate">ফোন পাশাপাশি ঘোরালে আরও বড় দেখাবে</div>
+  <div class="hint" id="hint"></div>
+</main>
 <footer class="ctrl">
   <div class="rack" id="rack"></div>
   <div class="row">
-    <button id="openGuns">সব বন্দুক</button>
-    <button id="reload" class="pri">রিলোড</button>
-    <button id="openSet">সেটিংস</button>
+    <button id="toCat" data-t="back">← পেছনে</button>
+    <button id="reload" class="pri" data-t="reload">রিলোড</button>
+    <button id="openSet" data-t="settings">সেটিংস</button>
   </div>
 </footer>
 </div>
@@ -97,13 +141,9 @@ button:focus-visible,input:focus-visible{outline:3px solid #fff;outline-offset:2
 <style>
 .sheet{position:fixed;inset:0;z-index:10;background:#000a;display:none;align-items:flex-end;justify-content:center}
 .sheet.open{display:flex}
-.box{width:min(100%,640px);max-height:86vh;overflow:auto;background:#181b21;border-radius:22px 22px 0 0;padding:18px 18px calc(20px + env(safe-area-inset-bottom))}
+.box{width:min(100%,640px);max-height:88vh;overflow:auto;background:#181b21;border-radius:22px 22px 0 0;padding:18px 18px calc(20px + env(safe-area-inset-bottom))}
 .box h2{margin:0 0 12px;font-size:22px;display:flex;justify-content:space-between;align-items:center}
 .box h2 button{border:0;background:var(--panel);color:var(--ink);border-radius:12px;min-height:44px;min-width:44px;font:700 15px "Hind Siliguri",sans-serif;padding:0 14px}
-.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:10px}
-.grid .gbtn{width:100%;padding:8px 6px 10px}
-.grid .gbtn img{width:100%;height:64px}
-.grid .gbtn small{color:var(--mut);font-weight:500;font-size:12px}
 .set{display:grid;gap:4px;padding:12px 0;border-top:1px solid #ffffff12}
 .set label{display:flex;justify-content:space-between;align-items:center;gap:12px;font-weight:700;min-height:44px}
 .set p{margin:0;color:var(--mut);font-size:13px}
@@ -123,42 +163,39 @@ input[type=range]{width:100%;accent-color:var(--or);height:32px}
 .seg button[aria-pressed=true]{background:var(--or);color:#151515}.seg button[aria-pressed=false]{background:var(--panel);color:var(--ink)}
 #nSndName{align-self:center;font:500 13px "Hind Siliguri",sans-serif;color:var(--mut);overflow:hidden;text-overflow:ellipsis}
 </style>
-<div class="sheet" id="gunSheet" role="dialog" aria-label="বন্দুক বাছাই">
-  <div class="box"><h2>বন্দুক বাছাই করো <button data-close>বন্ধ</button></h2>
-  <button class="addbtn" id="openAdd">+ নতুন বন্দুক যোগ করো</button>
-  <div class="grid" id="grid"></div></div>
-</div>
-<div class="sheet" id="addSheet" role="dialog" aria-label="নতুন বন্দুক">
+<div class="sheet" id="addSheet" role="dialog">
   <div class="box">
-    <h2>নতুন বন্দুক যোগ করো <button data-close>বন্ধ</button></h2>
-    <div class="set"><label for="nName">বন্দুকের নাম</label><input type="text" id="nName" maxlength="24" placeholder="যেমন: AN94" class="txt"></div>
-    <div class="set"><label>ছবি (PNG বা সাদা ব্যাকগ্রাউন্ডের JPG)</label>
-      <div class="mbtn"><button id="nImgBtn">ছবি বেছে নাও</button><button id="nFlip">ছবি উল্টাও</button></div>
+    <h2><span data-t="addT">নতুন বন্দুক যোগ করো</span> <button data-close data-t="close">বন্ধ</button></h2>
+    <div class="set"><label for="nName" data-t="nName">বন্দুকের নাম</label><input type="text" id="nName" maxlength="24" data-tp="nNamePh" placeholder="যেমন: AN94" class="txt"></div>
+    <div class="set"><label data-t="nImgL">ছবি (PNG বা সাদা ব্যাকগ্রাউন্ডের JPG)</label>
+      <div class="mbtn"><button id="nImgBtn" data-t="nImgBtn">ছবি বেছে নাও</button><button id="nFlip" data-t="flipImg">ছবি উল্টাও</button></div>
       <img id="nPrev" class="prev" alt="" hidden><input type="file" id="nImg" accept="image/*" hidden></div>
-    <div class="set"><label>গুলির শব্দ (MP3, না দিলেও চলবে)</label><div class="mbtn"><button id="nSndBtn">শব্দ বেছে নাও</button><span class="val" id="nSndName"></span></div><input type="file" id="nSnd" accept="audio/*" hidden></div>
-    <div class="set"><label for="nCap">গুলি কয়টা থাকবে <span class="val" id="vCap">40</span></label><input type="range" id="nCap" min="5" max="200" step="5" value="40"></div>
-    <div class="set"><label>চলার ধরন</label><div class="mbtn seg" id="nMode"><button data-a="1" aria-pressed="true">অটোমেটিক</button><button data-a="0" aria-pressed="false">একটা একটা করে</button></div></div>
-    <div class="set"><label for="nSpd">গুলির গতি <span class="val" id="vSpd">6</span></label><input type="range" id="nSpd" min="1" max="10" step="1" value="6"></div>
+    <div class="set"><label data-t="nSndL">গুলির শব্দ (MP3, না দিলেও চলবে)</label><div class="mbtn"><button id="nSndBtn" data-t="nSndBtn">শব্দ বেছে নাও</button><span class="val" id="nSndName"></span></div><input type="file" id="nSnd" accept="audio/*" hidden></div>
+    <div class="set"><label for="nCap"><span data-t="nCapL">গুলি কয়টা থাকবে</span> <span class="val" id="vCap">40</span></label><input type="range" id="nCap" min="5" max="200" step="5" value="40"></div>
+    <div class="set"><label data-t="nModeL">চলার ধরন</label><div class="mbtn seg" id="nMode"><button data-a="1" aria-pressed="true" data-t="auto">অটোমেটিক</button><button data-a="0" aria-pressed="false" data-t="semi">একটা একটা করে</button></div></div>
+    <div class="set"><label for="nSpd"><span data-t="nSpdL">গুলির গতি</span> <span class="val" id="vSpd">6</span></label><input type="range" id="nSpd" min="1" max="10" step="1" value="6"></div>
     <p id="nNote" class="warn"></p>
-    <button class="addbtn" id="nSave">বন্দুক সেভ করো</button>
+    <button class="addbtn" id="nSave" data-t="nSave">বন্দুক সেভ করো</button>
   </div>
 </div>
-<div class="sheet" id="setSheet" role="dialog" aria-label="সেটিংস">
+<div class="sheet" id="setSheet" role="dialog">
   <div class="box">
-    <h2>সেটিংস <button data-close>বন্ধ</button></h2>
+    <h2><span data-t="settings">সেটিংস</span> <button data-close data-t="close">বন্ধ</button></h2>
+    <div class="set"><label data-t="lang">ভাষা</label><div class="mbtn seg" id="sLang"><button data-l="bn" aria-pressed="true">বাংলা</button><button data-l="en" aria-pressed="false">English</button></div></div>
     <div class="set mine">
-      <label>এই বন্দুকের ছবি আর শব্দ <span class="val" id="mineName"></span></label>
-      <p>ফোনে নামানো বন্দুকের ছবি (PNG বা JPG) বা গুলির শব্দ (MP3) বেছে দাও। ছবিতে বন্দুকের নল ডান দিকে থাকলে ভালো, উল্টো হলে "ছবি উল্টাও" চাপো।</p>
-      <div class="mbtn"><button id="pickImg">ছবি বদলাও</button><button id="pickSnd">শব্দ বদলাও</button><button id="flipImg">ছবি উল্টাও</button><button id="resetMine">আগের মতো করো</button><button id="delGun" hidden>এই বন্দুক মুছে ফেলো</button></div>
+      <label><span data-t="mineT">এই বন্দুকের ছবি আর শব্দ</span> <span class="val" id="mineName"></span></label>
+      <p data-t="mineP">ফোনে নামানো বন্দুকের ছবি (PNG বা JPG) বা গুলির শব্দ (MP3) বেছে দাও। ছবিতে বন্দুকের নল ডান দিকে থাকলে ভালো, উল্টো হলে "ছবি উল্টাও" চাপো।</p>
+      <div class="mbtn"><button id="pickImg" data-t="pickImg">ছবি বদলাও</button><button id="pickSnd" data-t="pickSnd">শব্দ বদলাও</button><button id="flipImg" data-t="flipImg">ছবি উল্টাও</button><button id="resetMine" data-t="resetMine">আগের মতো করো</button><button id="delGun" hidden></button></div>
       <p id="mineNote"></p>
       <input type="file" id="fImg" accept="image/*" hidden><input type="file" id="fSnd" accept="audio/*" hidden>
     </div>
-    <div class="set"><label for="sVol">শব্দের ভলিউম <span class="val" id="vVol"></span></label><input type="range" id="sVol" min="0" max="100" step="5"></div>
-    <div class="set"><label>ভাইব্রেশন <input type="checkbox" class="sw" id="sVib"></label></div>
-    <div class="set"><label>গুলির সাথে ফ্ল্যাশলাইট জ্বলবে <input type="checkbox" class="sw" id="sTorch"></label><p id="torchNote"></p></div>
-    <div class="set"><label for="sTL">ফ্ল্যাশলাইটের আলো <span class="val" id="vTL"></span></label><input type="range" id="sTL" min="5" max="100" step="5"><p id="tlNote"></p></div>
-    <div class="set"><label>ইকো (খোলা মাঠের প্রতিধ্বনি) <input type="checkbox" class="sw" id="sEcho"></label></div>
-    <div class="set"><label>ধোঁয়া আর স্পার্ক <input type="checkbox" class="sw" id="sSmoke"></label></div>
+    <div class="set"><label for="sVol"><span data-t="vol">শব্দের ভলিউম</span> <span class="val" id="vVol"></span></label><input type="range" id="sVol" min="0" max="100" step="5"></div>
+    <div class="set"><label><span data-t="shellSnd">গুলির খোসা পড়ার শব্দ</span> <input type="checkbox" class="sw" id="sShell"></label></div>
+    <div class="set"><label><span data-t="vib">ভাইব্রেশন</span> <input type="checkbox" class="sw" id="sVib"></label></div>
+    <div class="set"><label><span data-t="torch">গুলির সাথে ফ্ল্যাশলাইট জ্বলবে</span> <input type="checkbox" class="sw" id="sTorch"></label><p id="torchNote"></p></div>
+    <div class="set"><label for="sTL"><span data-t="tl">ফ্ল্যাশলাইটের আলো</span> <span class="val" id="vTL"></span></label><input type="range" id="sTL" min="5" max="100" step="5"><p id="tlNote"></p></div>
+    <div class="set"><label><span data-t="echo">ইকো (খোলা মাঠের প্রতিধ্বনি)</span> <input type="checkbox" class="sw" id="sEcho"></label></div>
+    <div class="set"><label><span data-t="smoke">ধোঁয়া আর স্পার্ক</span> <input type="checkbox" class="sw" id="sSmoke"></label></div>
   </div>
 </div>
 
@@ -302,16 +339,56 @@ const GUNS=[
 // ----- guns you add yourself inside the app -----
 let CUS=[];try{CUS=JSON.parse(localStorage.getItem('gunsimCustom')||'[]')}catch(e){}
 const saveCus=()=>{try{localStorage.setItem('gunsimCustom',JSON.stringify(CUS))}catch(e){}};
-const cusGun=c=>({id:c.id,name:c.name,sub:'তোমার যোগ করা বন্দুক',cap:c.cap,auto:c.auto,gap:c.gap,rel:1600,kick:c.auto?.4:.8,flash:.24,mz:[0,0],ej:[0,0],custom:1,parts:[],
+const cusGun=c=>({id:c.id,name:c.name,sub:'',cap:c.cap,auto:c.auto,gap:c.gap,rel:1600,kick:c.auto?.4:.8,flash:.24,mz:[0,0],ej:[0,0],custom:1,cat:'custom',parts:[],
  snd:{crack:.95,body:[.85,.13,5200],thump:[110,.95],mech:c.auto?.02:.03,rev:.4}});
 CUS.forEach(c=>GUNS.push(cusGun(c)));
-const esc=t=>String(t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const esc=x=>String(x).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 
 
 // ---------- settings ----------
-const DEF={vol:80,vib:true,torch:true,tl:20,echo:true,smoke:true};
+const DEF={vol:80,vib:true,torch:true,tl:20,echo:true,smoke:true,shell:true,lang:'bn'};
 let S={...DEF};try{Object.assign(S,JSON.parse(localStorage.getItem('gunsim')||'{}'))}catch(e){}
 const saveS=()=>{try{localStorage.setItem('gunsim',JSON.stringify(S))}catch(e){}};
+// ---------- language (Bangla / English) ----------
+const L={
+bn:{selectMode:'মোড বাছাই করো',loading:'লোড হচ্ছে...',back:'← পেছনে',reload:'রিলোড',settings:'সেটিংস',close:'বন্ধ',rotate:'ফোন পাশাপাশি ঘোরালে আরও বড় দেখাবে',
+ reloading:'রিলোড হচ্ছে...',tapFire:'ট্যাপ করো গুলি করতে',holdFire:'চেপে ধরে রাখো একটানা গুলির জন্য',lang:'ভাষা',
+ mineT:'এই বন্দুকের ছবি আর শব্দ',mineP:'ফোনে নামানো বন্দুকের ছবি (PNG বা JPG) বা গুলির শব্দ (MP3) বেছে দাও। ছবিতে বন্দুকের নল ডান দিকে থাকলে ভালো, উল্টো হলে "ছবি উল্টাও" চাপো।',
+ pickImg:'ছবি বদলাও',pickSnd:'শব্দ বদলাও',flipImg:'ছবি উল্টাও',resetMine:'আগের মতো করো',delGun:'এই বন্দুক মুছে ফেলো',delSure:'নিশ্চিত? আবার চাপো',
+ vol:'শব্দের ভলিউম',shellSnd:'গুলির খোসা পড়ার শব্দ',vib:'ভাইব্রেশন',torch:'গুলির সাথে ফ্ল্যাশলাইট জ্বলবে',tl:'ফ্ল্যাশলাইটের আলো',echo:'ইকো (খোলা মাঠের প্রতিধ্বনি)',smoke:'ধোঁয়া আর স্পার্ক',
+ torchNo:'এই প্রিভিউতে ফ্ল্যাশলাইট চলবে না, APK অ্যাপে চলবে।',tlYes:'তোমার ফোনে আলো কমানো যায়, কম রাখলে হালকা জ্বলবে।',tlNo:'এই ফোনে আলো কমানো সাপোর্ট করে না, তাই খুব অল্প সময় জ্বলবে যাতে হালকা লাগে।',
+ imgBusy:'ছবি বসানো হচ্ছে...',imgOk:'ছবি বসানো হয়েছে!',imgBad:'এই ফাইলটা ছবি হিসেবে খোলা গেল না।',imgNoGun:'ছবিতে বন্দুক খুঁজে পাওয়া গেল না।',imgNoGun2:'ছবিতে বন্দুক খুঁজে পাওয়া গেল না, অন্য ছবি দাও।',
+ sndBusy:'শব্দ বসানো হচ্ছে...',sndOk:'শব্দ বসানো হয়েছে! একবার গুলি করে দেখো।',sndBad:'এই ফাইলটা বাজানো গেল না, MP3 দিয়ে চেষ্টা করো।',
+ flipOk:'ছবি উল্টানো হয়েছে।',flipNo:'আগে একটা ছবি বসাও।',resetOk:'আগের মতো করা হয়েছে।',
+ addT:'নতুন বন্দুক যোগ করো',addNew:'নতুন বন্দুক',nName:'বন্দুকের নাম',nNamePh:'যেমন: AN94',nImgL:'ছবি (PNG বা সাদা ব্যাকগ্রাউন্ডের JPG)',nImgBtn:'ছবি বেছে নাও',
+ nSndL:'গুলির শব্দ (MP3, না দিলেও চলবে)',nSndBtn:'শব্দ বেছে নাও',nCapL:'গুলি কয়টা থাকবে',nModeL:'চলার ধরন',auto:'অটোমেটিক',semi:'একটা একটা করে',nSpdL:'গুলির গতি',nSave:'বন্দুক সেভ করো',
+ needName:'বন্দুকের একটা নাম লেখো।',needImg:'একটা ছবি বেছে নাও।',yourGun:'তোমার যোগ করা বন্দুক',rounds:'গুলি',guns:n=>bnNum(n)+'টা বন্দুক',
+ c_pistol:'পিস্তল',c_smg:'এসএমজি',c_rifle:'অ্যাসল্ট রাইফেল',c_sniper:'স্নাইপার ও শটগান',c_mg:'মেশিনগান',c_custom:'আমার বন্দুক'},
+en:{selectMode:'Select Mode',loading:'Loading...',back:'← Back',reload:'Reload',settings:'Settings',close:'Close',rotate:'Turn your phone sideways for a bigger view',
+ reloading:'Reloading...',tapFire:'Tap to fire',holdFire:'Hold to keep firing',lang:'Language',
+ mineT:"This gun's picture & sound",mineP:'Pick a gun picture (PNG or JPG) or a gunshot sound (MP3) saved on your phone. The barrel should point right; if not, tap "Flip picture".',
+ pickImg:'Change picture',pickSnd:'Change sound',flipImg:'Flip picture',resetMine:'Reset',delGun:'Delete this gun',delSure:'Sure? Tap again',
+ vol:'Sound volume',shellSnd:'Shell drop sound',vib:'Vibration',torch:'Flashlight blinks when firing',tl:'Flashlight brightness',echo:'Echo (open-range reverb)',smoke:'Smoke & sparks',
+ torchNo:'The flashlight does not work in this preview; it works in the APK app.',tlYes:'Your phone can dim the flashlight; keep it low for a soft blink.',tlNo:"This phone can't dim the flashlight, so it blinks very briefly to look soft.",
+ imgBusy:'Adding picture...',imgOk:'Picture added!',imgBad:"Couldn't open this file as a picture.",imgNoGun:"Couldn't find a gun in this picture.",imgNoGun2:"Couldn't find a gun in this picture, try another one.",
+ sndBusy:'Adding sound...',sndOk:'Sound added! Fire once to hear it.',sndBad:"Couldn't play this file, try an MP3.",
+ flipOk:'Picture flipped.',flipNo:'Add a picture first.',resetOk:'Back to the original.',
+ addT:'Add a new gun',addNew:'New gun',nName:'Gun name',nNamePh:'e.g. AN94',nImgL:'Picture (PNG, or JPG with a white background)',nImgBtn:'Choose picture',
+ nSndL:'Gunshot sound (MP3, optional)',nSndBtn:'Choose sound',nCapL:'Rounds per magazine',nModeL:'Fire mode',auto:'Automatic',semi:'One at a time',nSpdL:'Fire rate',nSave:'Save gun',
+ needName:'Type a name for the gun.',needImg:'Choose a picture.',yourGun:'Your custom gun',rounds:'rounds',guns:n=>n+(n===1?' gun':' guns'),
+ c_pistol:'Pistols',c_smg:'SMG',c_rifle:'Assault Rifles',c_sniper:'Sniper & Shotgun',c_mg:'Machine Gun',c_custom:'My Guns'}};
+const bnNum=n=>String(n).replace(/\d/g,d=>'০১২৩৪৫৬৭৮৯'[d]);
+const t=(k,...a)=>{const v=(L[S.lang]||L.bn)[k];return typeof v==='function'?v(...a):v};
+const GEN={pistol:['Pistol','Semi-auto'],revolver:['Revolver','Magnum'],heavy:['Heavy Pistol','Big calibre'],smg:['SMG','MP5 style, automatic'],ump:['UMP','UMP style, .45 automatic'],
+ mp:['Uzi','Uzi style, very fast'],ak:['Assault Rifle','AK style'],m4:['Carbine','M4 style'],sniper:['Sniper','Bolt-action'],shotgun:['Pump Shotgun','12 gauge'],lmg:['Machine Gun','Light machine gun, big mag'],
+ m416:['M416','Automatic rifle'],scar:['SCAR-L','Automatic rifle'],groza:['Groza','Bullpup rifle, very fast'],m762:['M762','Beryl, heavy automatic'],aug:['AUG','Bullpup rifle'],
+ famas:['FAMAS','Bullpup, fastest'],xm8:['XM8','Automatic rifle'],g36:['G36C','Compact automatic rifle']};
+const gN=g=>g.custom||S.lang!=='en'?g.name:(GEN[g.id]||[g.name])[0];
+const gS=g=>g.custom?t('yourGun'):S.lang!=='en'?g.sub:(GEN[g.id]||[0,g.sub])[1];
+const CATS=[['rifle','#ffd23f','#5c4400','m416'],['smg','#16e0b0','#00473a','ump'],['pistol','#ff8a1f','#5a2500','heavy'],['sniper','#d23cff','#3f0057','sniper'],['mg','#ff3b4e','#5a0010','lmg'],['custom','#3aa8ff','#00285a','']];
+const CATOF={pistol:'pistol',revolver:'pistol',heavy:'pistol',smg:'smg',ump:'smg',mp:'smg',sniper:'sniper',shotgun:'sniper',lmg:'mg'};
+GUNS.forEach(g=>g.cat=g.custom?'custom':(CATOF[g.id]||'rifle'));
+
 
 // ---------- renderer ----------
 const cv=document.getElementById('cv'),stage=document.getElementById('stage');
@@ -423,7 +500,7 @@ function muzzleFX(g){
 // ---------- thumbnails ----------
 let R2=null;
 function thumbOf(g){if(IMG[g.id])return IMG[g.id].url;
- if(!R2){const r2=new T.WebGLRenderer({antialias:true,alpha:true,preserveDrawingBuffer:true});r2.setSize(208,104);r2.outputEncoding=T.sRGBEncoding;r2.toneMapping=T.ACESFilmicToneMapping;r2.toneMappingExposure=1.35;
+ if(!R2){const r2=new T.WebGLRenderer({antialias:true,alpha:true,preserveDrawingBuffer:true});r2.setSize(416,208);r2.outputEncoding=T.sRGBEncoding;r2.toneMapping=T.ACESFilmicToneMapping;r2.toneMappingExposure=1.35;
   const sc=new T.Scene();sc.environment=scene.environment;sc.add(new T.HemisphereLight(0xffffff,0x222222,.6));sc.add(key.clone());
   const c2=new T.PerspectiveCamera(30,2,.1,100);c2.position.set(0,0,13);R2={r2,sc,c2}}
  const w=build(g);w.rotation.set(.12,-.3,0);R2.sc.add(w);R2.r2.render(R2.sc,R2.c2);const u=R2.r2.domElement.toDataURL();R2.sc.remove(w);return u}
@@ -436,12 +513,13 @@ const shells=[];
 function select(i){
  cur=i;if(gun)scene.remove(gun);const g=GUNS[i];gun=build(g);scene.add(gun);
  flight=new T.PointLight(0xffa040,0,10);gun.add(flight);
- $('name').firstChild.textContent=g.name;$('sub').textContent=g.sub;$('mineName').textContent=g.name;$('mineNote').textContent='';$('delGun').hidden=!g.custom;$('resetMine').hidden=!!g.custom;$('delGun').textContent='এই বন্দুক মুছে ফেলো';
- $('hint').textContent=g.auto?'চেপে ধরে রাখো একটানা গুলির জন্য':'ট্যাপ করো গুলি করতে';
+ gameTexts();$('mineNote').textContent='';$('delGun').hidden=!g.custom;$('resetMine').hidden=!!g.custom;
  document.querySelectorAll('.gbtn').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.i===i));
  reloading=false;$('msg').classList.remove('show');hud();fit();
  try{localStorage.setItem('gunsimGun',g.id)}catch(e){}
 }
+function gameTexts(){const g=GUNS[cur];if(!g)return;$('name').firstChild.textContent=gN(g);$('sub').textContent=gS(g);$('mineName').textContent=gN(g);
+ $('delGun').textContent=t('delGun');$('hint').textContent=g.auto?t('holdFire'):t('tapFire');$('msg').textContent=t('reloading')}
 function hud(){const g=GUNS[cur];$('ammo').textContent=ammo[cur];$('cap').textContent=' / '+g.cap;
  $('ammoBox').classList.toggle('low',ammo[cur]<=Math.ceil(g.cap/4));if(!reloading)$('barI').style.transform=`scaleX(${ammo[cur]/g.cap})`}
 function fit(){const w=stage.clientWidth,h=stage.clientHeight;if(!w||!h)return;rn.setSize(w,h,false);cam.aspect=w/h;
@@ -477,15 +555,13 @@ function gunshot(p,when=0){A();const t=ac.currentTime+when,r=()=>.92+Math.random
 }
 function click(t,f,v){const n=nz(.03),b=ac.createBiquadFilter(),g=ac.createGain();b.type='bandpass';b.frequency.value=f;b.Q.value=4;env(g,t,v,.03);n.connect(b).connect(g);out(g,.1);n.start(t)}
 function thud(t,f,v){const o=ac.createOscillator(),g=ac.createGain();o.frequency.setValueAtTime(f,t);o.frequency.exponentialRampToValueAtTime(f*.5,t+.08);env(g,t,v,.1,.002);o.connect(g);out(g,.1);o.start(t);o.stop(t+.12)}
-function tink(t,v){[[1,3100],[.6,4700],[.4,6900]].forEach(([a,f])=>{const o=ac.createOscillator(),g=ac.createGain();o.type='sine';o.frequency.value=f*(.9+Math.random()*.2);env(g,t,v*a,.12+Math.random()*.08,.001);o.connect(g);out(g,.15);o.start(t);o.stop(t+.25)})}
+function tink(t,v){const k=.92+Math.random()*.16;[[1,2450],[.8,3900],[.55,5650],[.35,7900]].map(([a,f])=>[a,f*k]).forEach(([a,f])=>{const o=ac.createOscillator(),g=ac.createGain();o.type='sine';o.frequency.value=f*(.9+Math.random()*.2);env(g,t,v*a,.12+Math.random()*.08,.001);o.connect(g);out(g,.15);o.start(t);o.stop(t+.25)})}
 function shotSound(g){A();const b=BUF[g.id];
  if(b){const s=ac.createBufferSource(),gg=ac.createGain();s.buffer=b;s.playbackRate.value=.97+Math.random()*.06;gg.gain.value=1;s.connect(gg);out(gg,0);s.start()}
  else gunshot(g.snd);
  const t=ac.currentTime;
  if(g.snd.extra==='bolt'){click(t+.55,1400,.35);thud(t+.62,300,.25);click(t+.78,1800,.35);thud(t+.85,260,.25)}
  if(g.snd.extra==='pump'){click(t+.32,900,.4);thud(t+.36,180,.35);click(t+.52,1300,.4);thud(t+.56,220,.35)}
- if(g.ej&&!g.shell&&Math.random()<(g.auto?.35:1)){const d=.45+Math.random()*.25;tink(t+d,.12);tink(t+d+.12+Math.random()*.06,.05)}
- if(g.shell)thud(t+.9,140,.2);
 }
 function relSound(ms){A();const t=ac.currentTime,k=ms/1000;click(t,700,.35);thud(t+.03,160,.3);click(t+k*.5,1000,.4);thud(t+k*.52,220,.35);click(t+k*.85,1600,.45);click(t+k*.92,2200,.4)}
 
@@ -499,7 +575,10 @@ function buzz(ms,amp){if(!S.vib)return;if(NB&&NB.vibrate){try{NB.vibrate(ms,amp)
 const shellGeo=new T.CylinderGeometry(.07,.07,.32,10),shellGeo2=new T.CylinderGeometry(.13,.13,.42,12),brass=new T.MeshStandardMaterial({color:0xc9a23a,metalness:1,roughness:.3}),red=new T.MeshStandardMaterial({color:0xb01e1e,roughness:.5});
 function eject(g){const w=gun.userData;if(!w.ej)return;const m=new T.Mesh(g.shell?shellGeo2:shellGeo,g.shell?red:brass);
  m.position.copy(w.model.localToWorld(w.ej.clone()));scene.add(m);
- shells.push({m,v:new T.Vector3(-.5+Math.random(),4+Math.random()*2,2+Math.random()*1.5),r:new T.Vector3(Math.random()*20,0,Math.random()*20),life:1.3})}
+ shells.push({m,v:new T.Vector3(-.5+Math.random(),4+Math.random()*2,2+Math.random()*1.5),r:new T.Vector3(Math.random()*20,0,Math.random()*20),life:2.2,b:0,red:!!g.shell,auto:!!g.auto})}
+const FLOOR=-2.7;
+function landSound(s){if(!S.shell)return;A();const t0=ac.currentTime,v=(s.auto?.6:1)*(s.b?.55:1)*(.8+Math.random()*.4);
+ if(s.red){thud(t0,420,.35*v);click(t0+.005,1800,.25*v)}else{tink(t0,.4*v);click(t0,5200,.18*v)}}
 function fire(){
  const g=GUNS[cur],now=performance.now();
  if(reloading||now-lastShot<g.gap)return;
@@ -513,7 +592,7 @@ function fire(){
  hud();if(ammo[cur]===0)setTimeout(startReload,250);
 }
 function startReload(){const g=GUNS[cur];if(reloading||ammo[cur]===g.cap)return;reloading=true;relT0=performance.now();holding=false;
- $('msg').textContent='রিলোড হচ্ছে...';$('msg').classList.add('show');relSound(g.rel);const id=cur;
+ $('msg').textContent=t('reloading');$('msg').classList.add('show');relSound(g.rel);const id=cur;
  setTimeout(()=>{if(cur!==id)return;ammo[cur]=g.cap;reloading=false;$('msg').classList.remove('show');hud()},g.rel)}
 stage.addEventListener('pointerdown',e=>{e.preventDefault();A();holding=true;fire()});
 ['pointerup','pointerleave','pointercancel'].forEach(ev=>stage.addEventListener(ev,()=>holding=false));
@@ -524,7 +603,7 @@ document.addEventListener('keyup',e=>{if(e.code==='Space')holding=false});
 // ---------- sheets ----------
 const open=id=>$(id).classList.add('open'),close=el=>el.classList.remove('open');
 document.querySelectorAll('.sheet').forEach(sh=>sh.addEventListener('click',e=>{if(e.target===sh||e.target.closest('[data-close]'))close(sh)}));
-$('openGuns').onclick=()=>open('gunSheet');$('openSet').onclick=()=>open('setSheet');
+$('openSet').onclick=()=>open('setSheet');
 function bindSettings(){
  const upd=()=>{$('vVol').textContent=S.vol+'%';$('vTL').textContent=S.tl+'%';if(ac){master.gain.value=S.vol/100*1.2;echoGain.gain.value=S.echo?1:0}saveS()};
  $('sVol').value=S.vol;$('sVib').checked=S.vib;$('sTorch').checked=S.torch;$('sTL').value=S.tl;$('sEcho').checked=S.echo;$('sSmoke').checked=S.smoke;
@@ -534,25 +613,25 @@ function bindSettings(){
  $('sEcho').onchange=e=>{S.echo=e.target.checked;upd()};$('sSmoke').onchange=e=>{S.smoke=e.target.checked;upd()};
  const note=t=>$('mineNote').textContent=t;
  $('pickImg').onclick=()=>{$('fImg').value='';$('fImg').click()};$('pickSnd').onclick=()=>{$('fSnd').value='';$('fSnd').click()};
- $('fImg').onchange=async e=>{const f=e.target.files[0];if(!f)return;const g=GUNS[cur];note('ছবি বসানো হচ্ছে...');
+ $('fImg').onchange=async e=>{const f=e.target.files[0];if(!f)return;const g=GUNS[cur];note(t('imgBusy'));
   const u=URL.createObjectURL(f),im=await imgFrom(u);URL.revokeObjectURL(u);
-  if(!im){note('এই ফাইলটা ছবি হিসেবে খোলা গেল না।');return}
-  try{IMG[g.id]=analyse(im,flipOf(g.id))}catch(err){note('ছবিতে বন্দুক খুঁজে পাওয়া গেল না।');return}
-  await DB.set(g.id+':img',f);refreshGun(cur);note('ছবি বসানো হয়েছে!')};
- $('fSnd').onchange=async e=>{const f=e.target.files[0];if(!f)return;const g=GUNS[cur];A();note('শব্দ বসানো হচ্ছে...');
-  try{BUF[g.id]=await decode(await f.arrayBuffer());await DB.set(g.id+':snd',f);note('শব্দ বসানো হয়েছে! একবার গুলি করে দেখো।')}catch(err){note('এই ফাইলটা বাজানো গেল না, MP3 দিয়ে চেষ্টা করো।')}};
+  if(!im){note(t('imgBad'));return}
+  try{IMG[g.id]=analyse(im,flipOf(g.id))}catch(err){note(t('imgNoGun'));return}
+  await DB.set(g.id+':img',f);refreshGun(cur);note(t('imgOk'))};
+ $('fSnd').onchange=async e=>{const f=e.target.files[0];if(!f)return;const g=GUNS[cur];A();note(t('sndBusy'));
+  try{BUF[g.id]=await decode(await f.arrayBuffer());await DB.set(g.id+':snd',f);note(t('sndOk'))}catch(err){note(t('sndBad'))}};
  $('flipImg').onclick=async()=>{const g=GUNS[cur];try{localStorage.setItem('gunsimFlip_'+g.id,flipOf(g.id)?'0':'1')}catch(e){}
-  delete IMG[g.id];await loadImg(g);if(!IMG[g.id]){note('আগে একটা ছবি বসাও।');return}refreshGun(cur);note('ছবি উল্টানো হয়েছে।')};
+  delete IMG[g.id];await loadImg(g);if(!IMG[g.id]){note(t('flipNo'));return}refreshGun(cur);note(t('flipOk'))};
  $('resetMine').onclick=async()=>{const g=GUNS[cur];await DB.del(g.id+':img');await DB.del(g.id+':snd');try{localStorage.removeItem('gunsimFlip_'+g.id)}catch(e){}
-  delete IMG[g.id];delete BUF[g.id];await loadImg(g);if(ac)await loadSnd(g.id);refreshGun(cur);note('আগের মতো করা হয়েছে।')};
- $('torchNote').textContent=hasTorch?'':'এই প্রিভিউতে ফ্ল্যাশলাইট চলবে না, APK অ্যাপে চলবে।';
- $('tlNote').textContent=!hasTorch?'':torchMax>1?'তোমার ফোনে আলো কমানো যায়, কম রাখলে হালকা জ্বলবে।':'এই ফোনে আলো কমানো সাপোর্ট করে না, তাই খুব অল্প সময় জ্বলবে যাতে হালকা লাগে।';
+  delete IMG[g.id];delete BUF[g.id];await loadImg(g);if(ac)await loadSnd(g.id);refreshGun(cur);note(t('resetOk'))};
+  $('sShell').checked=S.shell;$('sShell').onchange=e=>{S.shell=e.target.checked;upd();if(S.shell){A();tink(ac.currentTime,.35)}};
+ $('sLang').onclick=e=>{const b=e.target.closest('button');if(b)setLang(b.dataset.l)};
  upd();
 }
 
 // ---------- loop ----------
 const clock=new T.Clock();
-function loop(){requestAnimationFrame(loop);const dt=Math.min(clock.getDelta(),.05),t=clock.elapsedTime,g=GUNS[cur];
+function loop(){requestAnimationFrame(loop);if(document.body.dataset.s!=='game'){clock.getDelta();return}const dt=Math.min(clock.getDelta(),.05),t=clock.elapsedTime,g=GUNS[cur];
  if(holding&&g.auto)fire();
  kick*=Math.pow(.0008,dt);shake*=Math.pow(.0005,dt);flight.intensity*=Math.pow(.00001,dt);
  const rp=reloading?Math.min(1,(performance.now()-relT0)/g.rel):0;dip=reloading?Math.sin(rp*Math.PI):dip*Math.pow(.001,dt);
@@ -569,49 +648,78 @@ function loop(){requestAnimationFrame(loop);const dt=Math.min(clock.getDelta(),.
   const sc=p.s0+(p.s1-p.s0)*(p.smoke?1-Math.pow(1-k,2):k);p.o.scale.set(sc*p.sx,sc,1);
   p.o.material.opacity=p.smoke?p.op*Math.min(1,k*8)*(1-k):p.op*(1-k*k)}
  for(let i=shells.length-1;i>=0;i--){const s=shells[i];s.v.y-=22*dt;s.m.position.addScaledVector(s.v,dt);s.m.rotation.x+=s.r.x*dt;s.m.rotation.z+=s.r.z*dt;s.life-=dt;
+  if(s.m.position.y<FLOOR&&s.v.y<0){s.m.position.y=FLOOR;if(s.b<3){landSound(s);s.b++;s.v.y=-s.v.y*(s.red?.25:.38);s.v.x*=.5;s.v.z*=.5;s.r.multiplyScalar(.5)}else{s.v.set(0,0,0);s.r.set(0,0,0)}}
   if(s.life<=0){scene.remove(s.m);shells.splice(i,1)}}
  rn.render(scene,cam)}
 
 // ---------- start ----------
 const THB={};
-function renderLists(){
- const btn=(g,i,big)=>`<button class="gbtn" data-i="${i}" aria-pressed="${i===cur}"><img alt="" src="${THB[g.id]||(THB[g.id]=thumbOf(g))}">${esc(g.name)}${big?`<small>${esc(g.sub)} · ${g.cap} গুলি</small>`:''}</button>`;
- $('rack').innerHTML=GUNS.map((g,i)=>btn(g,i)).join('');$('grid').innerHTML=GUNS.map((g,i)=>btn(g,i,1)).join('');
+const thumb=g=>THB[g.id]||(THB[g.id]=thumbOf(g));
+let curCat='rifle';
+const card=(c,inner,attrs,cls='mode')=>`<button class="${cls}" ${attrs} style="--c:${c[1]};--d:${c[2]};--g:${c[1]}88"><span class="mf"></span><span class="mi">${inner}</span></button>`;
+function renderHome(){
+ $('bays').innerHTML=CATS.map(c=>{const list=GUNS.filter(g=>g.cat===c[0]);const hero=c[0]==='custom'?list[0]:GUNS.find(g=>g.id===c[3]);
+  const pic=hero?`<img alt="" src="${thumb(hero)}">`:`<span class="plus">+</span>`;
+  return card(c,`${pic}<span class="mn">${t('guns',list.length)}</span><span class="mt">${esc(t('c_'+c[0]))}</span>`,`data-cat="${c[0]}"`,hero?'mode':'mode add')}).join('');
 }
+function renderLists(){
+ const btn=(g,i)=>`<button class="gbtn" data-i="${i}" aria-pressed="${i===cur}"><img alt="" src="${thumb(g)}">${esc(gN(g))}</button>`;
+ $('rack').innerHTML=GUNS.map((g,i)=>g.cat===curCat?btn(g,i):'').join('');
+ const c=CATS.find(x=>x[0]===curCat);
+ $('grid').innerHTML=GUNS.map((g,i)=>g.cat!==curCat?'':card(c,`<img alt="" src="${thumb(g)}"><span class="mn">${esc(gS(g))} · ${g.cap} ${t('rounds')}</span><span class="mt">${esc(gN(g))}</span>`,`data-i="${i}"`)).join('')
+  +(curCat==='custom'?card(c,`<span class="plus">+</span><span class="mt">${t('addNew')}</span>`,'data-add="1"','mode add'):'');
+ renderHome();
+}
+function go(sc){document.body.dataset.s=sc;if(sc==='game')requestAnimationFrame(fit)}
+function showCat(c){curCat=c;const cc=CATS.find(x=>x[0]===c);$('catTitle').textContent=t('c_'+c);$('catBan').style.background=`linear-gradient(90deg,${cc[1]},#fff8,${cc[1]})`;$('catBan').style.filter=`drop-shadow(0 0 10px ${cc[1]})`;
+ renderLists();go('cat');$('grid').scrollTop=0}
+function startGame(i){curCat=GUNS[i].cat;select(i);renderLists();go('game')}
+function setLang(l){S.lang=l;saveS();document.documentElement.lang=l;document.title=l==='en'?'Gun Simulator 3D':'গান সিমুলেটর 3D';
+ document.querySelectorAll('[data-t]').forEach(e=>e.textContent=t(e.dataset.t));document.querySelectorAll('[data-tp]').forEach(e=>e.placeholder=t(e.dataset.tp));
+ $('sLang').querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.l===l));$('langChip').textContent=l==='en'?'বাংলা':'English';
+ $('torchNote').textContent=hasTorch?'':t('torchNo');$('tlNote').textContent=!hasTorch?'':torchMax>1?t('tlYes'):t('tlNo');
+ document.querySelectorAll('#home h1,#cat h1').forEach(h=>h.classList.toggle('en',l==='en'));
+ $('catTitle').textContent=t('c_'+curCat);gameTexts();renderLists()}
+let openAddFn=null;
 function addForm(){
  let nImg=null,nSnd=null,nFlip=false,nAuto=1;const note=t=>$('nNote').textContent=t;
  const gapOf=v=>Math.round(500/(v+.5));
  const prev=async()=>{if(!nImg)return;const u=URL.createObjectURL(nImg),im=await imgFrom(u);URL.revokeObjectURL(u);
-  try{const a=analyse(im,nFlip);$('nPrev').src=a.url;$('nPrev').hidden=false;note('');return a}catch(e){$('nPrev').hidden=true;note('ছবিতে বন্দুক খুঁজে পাওয়া গেল না, অন্য ছবি দাও।');return null}};
- $('openAdd').onclick=()=>{nImg=nSnd=null;nFlip=false;nAuto=1;$('nName').value='';$('nPrev').hidden=true;$('nSndName').textContent='';$('nCap').value=40;$('vCap').textContent=40;$('nSpd').value=6;$('vSpd').textContent=6;
-  $('nMode').querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.a==='1'));note('');close($('gunSheet'));open('addSheet')};
+  try{const a=analyse(im,nFlip);$('nPrev').src=a.url;$('nPrev').hidden=false;note('');return a}catch(e){$('nPrev').hidden=true;note(t('imgNoGun2'));return null}};
+ openAddFn=()=>{nImg=nSnd=null;nFlip=false;nAuto=1;$('nName').value='';$('nPrev').hidden=true;$('nSndName').textContent='';$('nCap').value=40;$('vCap').textContent=40;$('nSpd').value=6;$('vSpd').textContent=6;
+  $('nMode').querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.a==='1'));note('');open('addSheet')};
  $('nImgBtn').onclick=()=>{$('nImg').value='';$('nImg').click()};$('nSndBtn').onclick=()=>{$('nSnd').value='';$('nSnd').click()};
  $('nImg').onchange=e=>{nImg=e.target.files[0]||null;prev()};
  $('nFlip').onclick=()=>{nFlip=!nFlip;prev()};
  $('nSnd').onchange=e=>{nSnd=e.target.files[0]||null;$('nSndName').textContent=nSnd?nSnd.name:''};
  $('nCap').oninput=e=>$('vCap').textContent=e.target.value;$('nSpd').oninput=e=>$('vSpd').textContent=e.target.value;
  $('nMode').onclick=e=>{const b=e.target.closest('button');if(!b)return;nAuto=+b.dataset.a;$('nMode').querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x===b))};
- $('nSave').onclick=async()=>{const name=$('nName').value.trim();if(!name){note('বন্দুকের একটা নাম লেখো।');return}if(!nImg){note('একটা ছবি বেছে নাও।');return}
+ $('nSave').onclick=async()=>{const name=$('nName').value.trim();if(!name){note(t('needName'));return}if(!nImg){note(t('needImg'));return}
   const a=await prev();if(!a)return;
   const c={id:'c'+Date.now(),name,cap:+$('nCap').value,auto:nAuto,gap:nAuto?gapOf(+$('nSpd').value):gapOf(+$('nSpd').value)*2};
   await DB.set(c.id+':img',nImg);if(nFlip)try{localStorage.setItem('gunsimFlip_'+c.id,'1')}catch(e){}
   if(nSnd)await DB.set(c.id+':snd',nSnd);
   CUS.push(c);saveCus();const g=cusGun(c);IMG[c.id]=a;GUNS.push(g);ammo.push(g.cap);A();loadSnd(c.id);
-  renderLists();select(GUNS.length-1);close($('addSheet'));
+  close($('addSheet'));startGame(GUNS.length-1);
   const r=$('rack');r.scrollLeft=r.scrollWidth;r.scrollTop=r.scrollHeight};
  let armed=false;
  $('delGun').onclick=async()=>{const g=GUNS[cur];if(!g.custom)return;
-  if(!armed){armed=true;$('delGun').textContent='নিশ্চিত? আবার চাপো';setTimeout(()=>{armed=false;$('delGun').textContent='এই বন্দুক মুছে ফেলো'},3000);return}
+  if(!armed){armed=true;$('delGun').textContent=t('delSure');setTimeout(()=>{armed=false;$('delGun').textContent=t('delGun')},3000);return}
   armed=false;await DB.del(g.id+':img');await DB.del(g.id+':snd');CUS=CUS.filter(c=>c.id!==g.id);saveCus();
-  const i=cur;GUNS.splice(i,1);ammo.splice(i,1);delete IMG[g.id];delete BUF[g.id];delete THB[g.id];cur=0;renderLists();select(0);close($('setSheet'))};
+  const i=cur;GUNS.splice(i,1);ammo.splice(i,1);delete IMG[g.id];delete BUF[g.id];delete THB[g.id];cur=0;close($('setSheet'));showCat('custom')};
 }
 Promise.all(GUNS.map(loadImg)).then(()=>{
  for(let i=GUNS.length-1;i>=0;i--)if(GUNS[i].custom&&!IMG[GUNS[i].id]){GUNS.splice(i,1);ammo.splice(i,1)}
- renderLists();addForm();
- const pick=e=>{const b=e.target.closest('.gbtn');if(!b)return;A();click(ac.currentTime,1400,.25);select(+b.dataset.i);close($('gunSheet'));b.scrollIntoView({block:'nearest',inline:'nearest'})};
- $('rack').addEventListener('click',pick);$('grid').addEventListener('click',pick);
- let start=0;try{const id=localStorage.getItem('gunsimGun');const k=GUNS.findIndex(g=>g.id===id);if(k>=0)start=k}catch(e){}
- bindSettings();select(start);$('load').remove();loop();
+ addForm();bindSettings();
+ $('bays').addEventListener('click',e=>{const b=e.target.closest('[data-cat]');if(!b)return;A();click(ac.currentTime,1400,.25);showCat(b.dataset.cat)});
+ $('grid').addEventListener('click',e=>{const b=e.target.closest('.mode');if(!b)return;A();click(ac.currentTime,1400,.25);if(b.dataset.add){openAddFn();return}startGame(+b.dataset.i)});
+ $('rack').addEventListener('click',e=>{const b=e.target.closest('.gbtn');if(!b)return;A();click(ac.currentTime,1400,.25);select(+b.dataset.i);renderLists()});
+ $('catBack').onclick=()=>go('home');$('toCat').onclick=()=>{holding=false;showCat(curCat)};
+ document.querySelectorAll('.gear').forEach(b=>b.onclick=()=>open('setSheet'));
+ $('langChip').onclick=()=>setLang(S.lang==='en'?'bn':'en');
+ cur=GUNS.findIndex(g=>g.cat==='rifle');select(cur);setLang(S.lang);$('load').remove();go('home');loop();
+ window.__gs={thumbOf,GUNS};
+
 });
 }
 </script>
